@@ -1,0 +1,117 @@
+:root {
+  /* Color tokens — light (default)
+     Direction: "annotated manuscript" — cool stone paper, charcoal-navy ink,
+     and a wine/burgundy accent that reads like a red-pen margin note. */
+  --paper: #EDEFEA;
+  --paper-warm: #E1E4DA;
+  --ink: #20262B;
+  --ink-soft: #5B6570;
+  --rule: #CBD0C5;
+  --sienna: #7A2E3A;
+  --sienna-dark: #5E212C;
+  --sienna-soft: rgba(122, 46, 58, 0.12);
+  --moss: #2F6F62;
+  --brick: #B33F30;
+  --shadow-rgb: 32, 38, 43;
+
+  /* Type tokens */
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-meta: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---- Dark mode — parallel tokens for every light value above.
+   Applied via [data-theme="dark"] on <html> (see ThemeContext),
+   so Navbar, Footer, and every page read from the same switch. ---- */
+:root[data-theme='dark'] {
+  --paper: #181B1E;
+  --paper-warm: #1F2327;
+  --ink: #E8EAE4;
+  --ink-soft: #9BA39C;
+  --rule: rgba(255, 255, 255, 0.08);
+  --sienna: #C97B89;
+  --sienna-dark: #E0A3AE;
+  --sienna-soft: rgba(201, 123, 137, 0.16);
+  --moss: #6FA295;
+  --brick: #D2685A;
+  --shadow-rgb: 0, 0, 0;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--sienna-dark);
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-weight: 400;
+  margin: 0;
+}
+
+::selection {
+  background: var(--sienna);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sienna);
+  outline-offset: 2px;
+}
+
+/* Utility */
+.container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.container-wide {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

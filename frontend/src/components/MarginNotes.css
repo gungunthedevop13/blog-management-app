@@ -1,0 +1,247 @@
+.margin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 48px;
+  align-items: start;
+}
+
+.margin-body {
+  position: relative;
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.margin-body p {
+  margin: 0 0 22px;
+}
+
+/* The highlighted phrase itself: a soft underline that reads like pencil,
+   not a marker-pen yellow box. */
+.margin-mark {
+  background: linear-gradient(transparent 60%, rgba(139, 94, 60, 0.16) 60%);
+  color: inherit;
+  cursor: default;
+  transition: background 0.2s ease;
+}
+
+.margin-mark.is-active {
+  background: linear-gradient(transparent 55%, rgba(139, 94, 60, 0.32) 55%);
+}
+
+.margin-add-btn {
+  position: absolute;
+  left: 100%;
+  margin-left: 14px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-family: var(--font-meta);
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  color: var(--sienna-dark);
+  background: var(--paper);
+  border: 1px solid var(--sienna);
+  border-radius: 3px;
+  padding: 6px 12px;
+  cursor: pointer;
+  z-index: 5;
+  animation: margin-pop 0.15s ease;
+}
+
+.margin-add-btn:hover {
+  background: var(--sienna);
+  color: var(--paper);
+}
+
+.margin-composer {
+  position: absolute;
+  left: 100%;
+  margin-left: 14px;
+  width: 240px;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 14px;
+  box-shadow: 0 6px 20px rgba(26, 26, 23, 0.08);
+  z-index: 6;
+  animation: margin-pop 0.15s ease;
+}
+
+.margin-composer-quote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+  line-height: 1.4;
+  border-left: 2px solid var(--sienna);
+  padding-left: 10px;
+}
+
+.margin-composer textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  resize: vertical;
+  min-height: 64px;
+  color: var(--ink);
+}
+
+.margin-composer textarea:focus {
+  outline: none;
+  border-color: var(--sienna);
+}
+
+.margin-composer-error {
+  font-size: 12px;
+  color: var(--brick);
+  margin: 8px 0 0;
+}
+
+.margin-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.margin-inline-error {
+  position: absolute;
+  left: 100%;
+  margin-left: 14px;
+  width: 240px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+@keyframes margin-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+/* --- The margin rail itself --- */
+.margin-rail {
+  position: relative;
+  min-height: 100%;
+}
+
+.margin-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-left: 2px solid var(--rule);
+  padding-left: 14px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.margin-note.is-active {
+  border-left-color: var(--sienna);
+  transform: translateX(2px);
+}
+
+.margin-note-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.margin-note-meta {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-soft);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.margin-note-remove {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.margin-note-remove:hover {
+  color: var(--brick);
+}
+
+.margin-mobile-note {
+  display: none;
+}
+
+/* Below this width the side rail can't coexist with the reading column,
+   so notes drop inline, directly under the paragraph they annotate. */
+@media (max-width: 920px) {
+  .margin-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .margin-rail {
+    display: none;
+  }
+
+  .margin-add-btn,
+  .margin-composer,
+  .margin-inline-error {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    margin-left: 0;
+    bottom: 16px;
+    top: auto !important;
+    transform: none;
+  }
+
+  .margin-composer {
+    width: auto;
+  }
+
+  /* A tapped highlight reveals its note directly beneath the paragraph
+     instead of in a side rail, since there's no room for one. */
+  .margin-mark {
+    cursor: pointer;
+  }
+
+  .margin-mobile-note {
+    display: block;
+    background: var(--paper-warm);
+    border-left: 2px solid var(--sienna);
+    padding: 10px 14px;
+    margin: -8px 0 22px;
+    border-radius: 0 3px 3px 0;
+    animation: margin-mobile-pop 0.15s ease;
+  }
+}
+
+@keyframes margin-mobile-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

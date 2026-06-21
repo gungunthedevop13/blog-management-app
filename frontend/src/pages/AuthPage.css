@@ -1,0 +1,204 @@
+.auth-page {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100svh - 65px);
+}
+
+/* --- Left: the margin column. A quiet literary aside, like a note
+   pinned beside the form, reinforcing what this whole app is about
+   before the reader even signs in. --- */
+.auth-aside {
+  position: relative;
+  background: var(--paper-warm);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 56px;
+  overflow: hidden;
+}
+
+.auth-aside::before {
+  /* A single oversized quotation mark, set as texture rather than copy —
+     the kind of detail a print designer would reach for on a half-title
+     page. Faint enough to never compete with the real type. */
+  content: '"';
+  position: absolute;
+  top: -120px;
+  left: 24px;
+  font-family: var(--font-display);
+  font-size: 480px;
+  line-height: 1;
+  color: var(--sienna);
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.auth-aside-mark {
+  width: 36px;
+  height: 2px;
+  background: var(--sienna);
+  margin-bottom: 28px;
+  animation: auth-mark-grow 0.5s ease 0.1s both;
+}
+
+.auth-aside-quote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 28px;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 380px;
+  margin: 0 0 20px;
+  animation: auth-rise 0.55s ease 0.18s both;
+}
+
+.auth-aside-byline {
+  font-family: var(--font-meta);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  animation: auth-rise 0.55s ease 0.3s both;
+}
+
+/* --- Right: the actual form, presented like a page in the same book. --- */
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 380px;
+  text-align: left;
+  animation: auth-rise 0.55s ease 0.05s both;
+}
+
+.auth-eyebrow {
+  font-family: var(--font-meta);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--sienna);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-eyebrow::before {
+  content: '';
+  width: 12px;
+  height: 1px;
+  background: var(--sienna);
+  display: inline-block;
+}
+
+.auth-title {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.auth-subtitle {
+  color: var(--ink-soft);
+  font-size: 15px;
+  margin: 0 0 32px;
+}
+
+.auth-switch {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--sienna-dark);
+  font-weight: 600;
+  position: relative;
+}
+
+.auth-switch a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--sienna-dark);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+.auth-switch a:hover::after {
+  transform: scaleX(1);
+}
+
+/* A small satisfying detail: the submit button's label characters
+   loosen slightly on hover, mirroring the navbar's restrained motion
+   language elsewhere in the app — not flashy, just alive. */
+.auth-container .btn-primary {
+  letter-spacing: 0.2px;
+  transition: background 0.15s ease, letter-spacing 0.2s ease, transform 0.1s ease;
+}
+
+.auth-container .btn-primary:hover:not(:disabled) {
+  letter-spacing: 0.6px;
+}
+
+.auth-container .btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-mark-grow {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 36px;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 48px 32px;
+    min-height: 220px;
+  }
+
+  .auth-aside-quote {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-aside-mark,
+  .auth-aside-quote,
+  .auth-aside-byline,
+  .auth-container {
+    animation: none;
+  }
+}

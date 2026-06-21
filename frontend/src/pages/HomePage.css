@@ -1,0 +1,1419 @@
+/* ==========================================================================
+   Marginalia — Home, v4 "Quiet Room, Turned Up"
+   Same warm token system as v3, same calm identity — but with the motion
+   and interactivity layer this brief asked for: a custom ink cursor in
+   the hero, magnetic/tilting cards, scroll-triggered reveals, animated
+   category filters, and a dark mode built on parallel tokens.
+
+   Signature move: the hero's custom cursor is the one bold, unmistakable
+   element — an ink-blot that trails the pointer like a fountain pen and
+   widens over interactive targets. Everything else stays disciplined:
+   tilts are a few degrees, reveals are quiet, filters slide rather than
+   snap. Maximalist in places it earns it, restrained everywhere else.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+/* ---- Token aliases ----
+   HomePage's internal class names (--canvas, --accent, etc.) used
+   throughout this file below all alias onto the real, app-wide
+   tokens defined once in index.css (--paper, --sienna, etc.).
+   This means HomePage no longer carries its own light/dark palette —
+   it inherits whichever one is active globally via [data-theme] on
+   <html>, the same as Navbar and Footer. Renaming here costs nothing
+   and keeps the rest of this file's selectors unchanged. */
+.home-page {
+  --canvas: var(--paper);
+  --canvas-raised: var(--paper-warm);
+  --canvas-line: var(--rule);
+  --paper-dim: var(--paper-warm);
+  --card: #FFFFFF;
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --accent: var(--sienna);
+  --accent-dark: var(--sienna-dark);
+  --accent-soft: var(--sienna-soft);
+  --accent-2: var(--moss);
+  --shadow-color: var(--shadow-rgb);
+
+  --font-display: 'Fraunces', serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  position: relative;
+  background: var(--canvas);
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+/* ==========================================================================
+   Ambient background — a handful of soft, blurred ink blobs in the
+   page's own accent colors, fixed behind the entire page (hero and
+   results both) and drifting independently on long, gentle loops.
+   Extends the hero's existing glow into a whole-page atmosphere
+   rather than introducing a new visual language. Kept very low
+   opacity throughout so it reads as "the page is alive" at the
+   edge of vision, never as something competing with the text.
+   ========================================================================== */
+
+.home-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.home-bg-blob.is-1 {
+  top: -10%;
+  left: -8%;
+  width: 46vw;
+  height: 46vw;
+  max-width: 620px;
+  max-height: 620px;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+  animation: home-bg-drift-1 34s ease-in-out infinite;
+}
+
+.home-bg-blob.is-2 {
+  top: 30%;
+  right: -12%;
+  width: 38vw;
+  height: 38vw;
+  max-width: 520px;
+  max-height: 520px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--moss) 35%, transparent) 0%, transparent 72%);
+  animation: home-bg-drift-2 40s ease-in-out infinite;
+}
+
+.home-bg-blob.is-3 {
+  bottom: -14%;
+  left: 18%;
+  width: 42vw;
+  height: 42vw;
+  max-width: 560px;
+  max-height: 560px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sienna-dark) 28%, transparent) 0%, transparent 72%);
+  animation: home-bg-drift-3 46s ease-in-out infinite;
+}
+
+.home-bg-blob.is-4 {
+  top: 58%;
+  left: -10%;
+  width: 30vw;
+  height: 30vw;
+  max-width: 420px;
+  max-height: 420px;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+  animation: home-bg-drift-2 38s ease-in-out infinite reverse;
+}
+
+:root[data-theme='dark'] .home-bg-blob {
+  opacity: 0.7;
+  filter: blur(70px);
+}
+
+@keyframes home-bg-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vw, 8vh) scale(1.12); }
+}
+
+@keyframes home-bg-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-7vw, 6vh) scale(0.92); }
+}
+
+@keyframes home-bg-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(5vw, -7vh) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-bg-blob {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-bg-blob {
+    filter: blur(40px);
+  }
+}
+
+:root[data-theme='dark'] .home-page {
+  --card: #242220;
+}
+
+.home-page .btn { font-family: var(--font-body); }
+
+/* ==========================================================================
+   Hero — asymmetric: headline + search on the left, a stamped index
+   card on the right.
+   ========================================================================== */
+
+.home-hero {
+  position: relative;
+  padding: 68px 0 60px;
+  border-bottom: 1px solid var(--canvas-line);
+  cursor: none;
+}
+
+.home-hero a,
+.home-hero button,
+.home-hero input {
+  cursor: none;
+}
+
+@media (pointer: coarse) {
+  .home-hero,
+  .home-hero a,
+  .home-hero button,
+  .home-hero input {
+    cursor: auto;
+  }
+}
+
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(61, 53, 41, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 70% at 15% 20%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+:root[data-theme='dark'] .home-hero::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+/* Ambient glow — a soft, slow-drifting warmth behind the headline,
+   the kind of thing you register before you read anything. It never
+   moves fast enough to distract; it just makes the page feel lit. */
+.home-hero::after {
+  content: '';
+  position: absolute;
+  top: -160px;
+  left: -120px;
+  width: 620px;
+  height: 620px;
+  background: radial-gradient(circle, var(--accent-soft) 0%, rgba(217, 119, 87, 0) 68%);
+  filter: blur(10px);
+  pointer-events: none;
+  animation: home-drift 16s ease-in-out infinite;
+  z-index: 0;
+}
+
+@keyframes home-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.9; }
+  33% { transform: translate(40px, 30px) scale(1.08); opacity: 1; }
+  66% { transform: translate(-20px, 50px) scale(0.96); opacity: 0.8; }
+}
+
+/* ---- Custom cursor — an ink-blot that trails the pointer inside the
+   hero. Eased toward the real pointer position in JS (see component),
+   so it lags just enough to feel weighted rather than glued on. Widens
+   and softens over anything interactive. Pointer-events:none so it
+   never steals a click; skipped entirely on touch devices and under
+   reduced motion (handled in JS, mirrored here as a safety net). ---- */
+.home-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  mix-blend-mode: var(--cursor-blend, normal);
+  transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              height 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.2s ease,
+              background 0.3s ease;
+}
+
+.home-cursor.is-active {
+  opacity: 0.85;
+}
+
+.home-cursor.is-hovering {
+  width: 46px;
+  height: 46px;
+  opacity: 0.16;
+}
+
+@media (pointer: coarse) {
+  .home-cursor { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-cursor { display: none; }
+}
+
+.home-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.5fr 0.85fr;
+  gap: 56px;
+  align-items: start;
+  max-width: 1040px;
+}
+
+/* ---- Margin doodles — a loose, playful scatter that pops into the
+   hero's outer edges once the headline has settled, then drifts in
+   place. Kept out of the text column and hidden below 1180px, where
+   there's no longer margin to spare. ---- */
+.home-hero-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.home-hero-decor-icon {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.4) rotate(-18deg);
+  animation:
+    home-icon-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    home-icon-float-a 7s ease-in-out infinite alternate;
+}
+
+@keyframes home-icon-in {
+  to { opacity: 0.5; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes home-icon-float-a {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-7px) rotate(4deg); }
+}
+
+@keyframes home-icon-float-b {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(6px) rotate(-3deg); }
+}
+
+.home-hero-decor-icon.is-1 {
+  top: 14%;
+  left: 2.5%;
+  color: var(--accent);
+  animation-delay: 0.55s, 0.55s;
+}
+
+.home-hero-decor-icon.is-2 {
+  top: 52%;
+  left: 5%;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-2);
+  animation-name: home-icon-in, home-icon-float-b;
+  animation-duration: 0.55s, 8s;
+  animation-delay: 0.68s, 0.68s;
+}
+
+.home-hero-decor-icon.is-3 {
+  top: 80%;
+  left: 10%;
+  width: 20px;
+  height: 20px;
+  color: var(--accent-dark);
+  animation-delay: 0.8s, 0.8s;
+  animation-duration: 0.55s, 6.5s;
+}
+
+.home-hero-decor-icon.is-4 {
+  top: 8%;
+  right: 3%;
+  color: var(--accent-dark);
+  animation-name: home-icon-in, home-icon-float-b;
+  animation-duration: 0.55s, 7.5s;
+  animation-delay: 0.93s, 0.93s;
+}
+
+.home-hero-decor-icon.is-5 {
+  top: 48%;
+  right: 5%;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  animation-delay: 1.05s, 1.05s;
+  animation-duration: 0.55s, 6s;
+}
+
+.home-hero-decor-icon.is-6 {
+  top: 82%;
+  right: 9%;
+  width: 20px;
+  height: 20px;
+  color: var(--accent-2);
+  animation-name: home-icon-in, home-icon-float-b;
+  animation-duration: 0.55s, 8.5s;
+  animation-delay: 1.18s, 1.18s;
+}
+
+@media (max-width: 1180px) {
+  .home-hero-decor { display: none; }
+}
+
+/* Progressive reveal — eyebrow, then headline, then subtitle, then the
+   search field each settle in a half-beat after the last, the way a
+   page of dialogue opens line by line instead of arriving all at once. */
+@keyframes home-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.home-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: var(--accent-dark);
+  margin: 0 0 22px;
+  animation: home-rise 0.55s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* The signature mark: a soft breathing dot, the one quiet animated
+   beat on the page — calm rather than decorative. */
+.home-eyebrow-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: home-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes home-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.home-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.6vw, 56px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 540px;
+  margin: 0 0 22px;
+  animation: home-rise 0.6s 0.08s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.home-title em {
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.home-subtitle {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--text-soft);
+  max-width: 420px;
+  margin: 0 0 32px;
+  animation: home-rise 0.6s 0.16s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ---- Search — a soft white input set into the cream page, like an
+   open notebook page laid on a desk. ---- */
+.home-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 420px;
+  padding: 5px 5px 5px 16px;
+  background: var(--card);
+  border: 1px solid var(--canvas-line);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px -16px rgba(var(--shadow-color), 0.18);
+  transition: box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease, background 0.3s ease;
+  animation: home-rise 0.6s 0.24s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.home-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.home-search-icon {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.home-search input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.home-search input:focus {
+  outline: none;
+}
+
+.home-search input::placeholder {
+  color: #ACA89D;
+}
+
+:root[data-theme='dark'] .home-search input::placeholder {
+  color: #6E6A62;
+}
+
+.home-search-kbd {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 2px;
+  border: 1px solid var(--paper-dim);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #ACA89D;
+  background: var(--canvas);
+}
+
+@media (max-width: 560px) {
+  .home-search-kbd { display: none; }
+}
+
+.home-search-clear {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: var(--canvas-raised);
+  color: var(--ink-soft);
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.home-search-clear:hover {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  transform: rotate(90deg);
+}
+
+.home-search-btn {
+  flex: none;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  padding: 10px 18px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-search-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.home-search-btn:active { transform: translateY(0); }
+
+/* ---- Hero stat card — a soft paper index card standing in for the
+   old centered stats strip. ---- */
+/* ---- Hero showcase — a small stack of "documents": a faded note
+   peeking out behind, a fair-copy card sliding into focus in front,
+   and a progress rail that ticks off as it settles in. Mirrors the
+   layered reveal of the product's own login screen, scaled down to
+   fit this card. Plays once on load; respects reduced motion. The
+   whole stack now leans toward the cursor on mouse-move (set via
+   --card-tilt-x/y in JS) for a lifted, physical feel. ---- */
+.home-hero-card {
+  position: relative;
+  perspective: 900px;
+}
+
+.home-showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: home-rise 0.6s 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  transform: rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-showcase { transition: none; }
+}
+
+.home-showcase-backdrop {
+  position: absolute;
+  top: -14px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 16px;
+  background: var(--canvas-raised);
+  border: 1px solid var(--canvas-line);
+  border-radius: 12px;
+  opacity: 0;
+  transform: scale(0.96);
+  z-index: 0;
+  animation: home-backdrop-in 0.5s 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes home-backdrop-in {
+  to { opacity: 0.7; transform: scale(0.96); }
+}
+
+.home-showcase-backdrop span {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper-dim);
+}
+
+.home-showcase-backdrop span:nth-child(1) { width: 70%; }
+.home-showcase-backdrop span:nth-child(2) { width: 50%; }
+.home-showcase-backdrop span:nth-child(3) { width: 60%; }
+.home-showcase-backdrop span:nth-child(4) { width: 38%; }
+
+.home-showcase-doc {
+  position: relative;
+  z-index: 1;
+  background: var(--card);
+  border: 1px solid var(--canvas-line);
+  border-radius: 14px;
+  padding: 16px 16px 18px;
+  box-shadow: 0 20px 40px -28px rgba(var(--shadow-color), 0.25);
+  animation: home-rise 0.55s 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  transition: background 0.3s ease;
+}
+
+.home-showcase-doc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-soft);
+}
+
+.home-showcase-doc-pill {
+  padding: 3px 9px;
+  border: 1px solid var(--canvas-line);
+  border-radius: 999px;
+  background: var(--canvas-raised);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.home-showcase-doc-page {
+  background: var(--canvas);
+  border: 1px solid var(--canvas-line);
+  border-radius: 10px;
+  padding: 22px 16px 26px;
+  transition: background 0.3s ease;
+}
+
+.home-showcase-doc-kicker {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-dark);
+  margin: 0 0 8px;
+}
+
+.home-showcase-doc-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.32;
+  color: var(--ink);
+  margin: 0;
+  display: inline;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  animation: home-underline-grow 0.6s 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes home-underline-grow {
+  to { background-size: 100% 2px; }
+}
+
+.home-showcase-doc-byline {
+  margin-top: 12px;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-dark);
+}
+
+.home-showcase-rail {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--canvas-line);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 16px 34px -26px rgba(var(--shadow-color), 0.2);
+  animation: home-rise 0.55s 0.78s cubic-bezier(0.4, 0, 0.2, 1) both;
+  transition: background 0.3s ease;
+}
+
+.home-showcase-rail-block + .home-showcase-rail-block {
+  padding-top: 14px;
+  border-top: 1px solid var(--canvas-line);
+}
+
+.home-showcase-rail-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-soft);
+  margin: 0 0 10px;
+}
+
+.home-showcase-stat-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.home-showcase-stat-row:last-child { margin-bottom: 0; }
+
+.home-showcase-stat-num {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 1ch;
+}
+
+.home-showcase-stat-name {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-soft);
+}
+
+/* Checklist — each item ticks itself off in sequence, like a margin
+   note getting checked as the page settles. */
+.home-showcase-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.home-showcase-checklist li {
+  position: relative;
+  padding-left: 24px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.home-showcase-checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--canvas-line);
+  background: var(--canvas);
+  box-sizing: border-box;
+}
+
+.home-showcase-checklist li::after {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  line-height: 1;
+  color: #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(0.4);
+  animation: home-check-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.home-showcase-checklist li:nth-child(1) { animation: home-check-text 0.3s ease forwards; animation-delay: 1.25s; }
+.home-showcase-checklist li:nth-child(1)::after { animation-delay: 1.25s; }
+.home-showcase-checklist li:nth-child(2) { animation: home-check-text 0.3s ease forwards; animation-delay: 1.55s; }
+.home-showcase-checklist li:nth-child(2)::after { animation-delay: 1.55s; }
+.home-showcase-checklist li:nth-child(3) { animation: home-check-text 0.3s ease forwards; animation-delay: 1.85s; }
+.home-showcase-checklist li:nth-child(3)::after { animation-delay: 1.85s; }
+
+@keyframes home-check-in {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes home-check-text {
+  to { color: var(--ink); }
+}
+
+@media (max-width: 880px) {
+  .home-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-hero-card {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-hero { padding: 48px 0 40px; }
+}
+
+/* ==========================================================================
+   Category filters — pill bar with a sliding active indicator.
+   Only renders when posts actually carry category data (see component).
+   ========================================================================== */
+
+.home-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 36px;
+  animation: home-rise 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.home-filter-pill {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--canvas-line);
+  background: var(--card);
+  color: var(--text-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-filter-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.home-filter-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.home-filter-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Results
+   ========================================================================== */
+
+.home-results {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  padding-top: 52px;
+  scroll-margin-top: 24px;
+}
+
+.home-search-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-soft);
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--canvas-line);
+}
+
+.home-search-status strong {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.home-search-status .btn-text {
+  color: var(--text-soft);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.home-search-status .btn-text:hover { color: var(--ink); }
+
+.home-loading {
+  padding: 90px 0;
+}
+
+/* ---- Featured entry — the latest post, given a magazine lead treatment.
+   Only shown on the unfiltered first page. Tilts very slightly toward
+   the cursor and lifts its shadow, echoing the hero card's physicality
+   without the index rows' tighter, more deliberate magnetic snap. ---- */
+.home-feature {
+  margin-bottom: 52px;
+  border-radius: 16px;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-feature:hover {
+  transform: translateY(-2px);
+}
+
+.home-feature-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--accent-dark);
+  margin-bottom: 18px;
+}
+
+.home-feature-eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--canvas-line);
+}
+
+.home-feature .blog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: none;
+}
+
+.home-feature .blog-card-image-link {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.home-feature .blog-card-image-link img {
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-feature:hover .blog-card-image-link img {
+  transform: scale(1.03);
+}
+
+.home-feature .blog-card-image-placeholder {
+  width: 100%;
+  height: 360px;
+  border-radius: 14px;
+  margin-bottom: 24px;
+  background: var(--canvas-raised);
+  border: 1px solid var(--canvas-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-feature .blog-card-image-placeholder::before {
+  content: '✎';
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 36px;
+  color: var(--accent);
+  opacity: 0.55;
+}
+
+.home-feature .blog-card-body {
+  max-width: 680px;
+}
+
+.home-feature .blog-card-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(24px, 3vw, 33px);
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 0 0 12px;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  transition: background-size 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-feature:hover .blog-card-title {
+  background-size: 100% 2px;
+}
+
+.home-feature .blog-card-excerpt {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-soft);
+}
+
+/* ---- Index list — the table-of-contents that replaces the card grid. ---- */
+.home-index {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-index-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 18px;
+  padding: 26px 0;
+  border-top: 1px solid var(--canvas-line);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: background 0.2s ease, opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: var(--stagger, 0ms);
+  border-radius: 10px;
+}
+
+.home-index-row.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.home-index:last-child .home-index-row:last-child {
+  border-bottom: 1px solid var(--canvas-line);
+}
+
+.home-index-row:hover {
+  background: var(--canvas-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-index-row {
+    transition: background 0.2s ease;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-index-num-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 2px;
+  padding-left: 12px;
+}
+
+.home-index-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease;
+}
+
+.home-index-row:hover .home-index-num,
+.home-index-row:focus-within .home-index-num {
+  color: var(--accent-dark);
+}
+
+/* The reader's mark — fades in on hover/focus. aria-hidden: it adds
+   nothing screen readers need. */
+.home-index-mark {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-index-row:hover .home-index-mark,
+.home-index-row:focus-within .home-index-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.home-index-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+  padding-right: 12px;
+  border-radius: 12px;
+  transform: perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease;
+  background: radial-gradient(
+    circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    var(--accent-soft) 0%,
+    transparent 60%
+  );
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.home-index-row:not(:hover) .home-index-content {
+  background-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-index-content { transition: background 0.25s ease; transform: none !important; }
+}
+
+.home-index-row .blog-card {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  gap: 20px;
+}
+
+.home-index-row .blog-card-image-link {
+  width: 108px;
+  height: 76px;
+  flex: none;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.home-index-row .blog-card-image-placeholder {
+  width: 108px;
+  height: 76px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--canvas-raised);
+  border: 1px solid var(--canvas-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-index-row .blog-card-image-placeholder::before {
+  content: '✎';
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--accent);
+  opacity: 0.5;
+}
+
+.home-index-row .blog-card-body {
+  min-width: 0;
+}
+
+.home-index-row .blog-card-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.home-index-row .blog-card-excerpt {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .home-index-row {
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    padding: 20px 0;
+  }
+  .home-index-num-col { padding-left: 6px; }
+  .home-index-content {
+    flex-direction: column;
+    padding-right: 6px;
+    transform: none !important;
+  }
+  .home-index-row .blog-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .home-index-row .blog-card-image-link,
+  .home-index-row .blog-card-image-placeholder {
+    width: 100%;
+    height: 160px;
+  }
+  .home-index-mark { display: none; }
+}
+
+/* ==========================================================================
+   Empty / error state
+   ========================================================================== */
+
+.home-empty-state {
+  text-align: center;
+  padding: 80px 24px;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.home-empty-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--canvas-raised);
+  border: 1px solid var(--canvas-line);
+  color: var(--accent);
+}
+
+.home-empty-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.home-empty-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.home-empty-text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin: 0 0 24px;
+}
+
+.home-empty-state .btn-secondary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 18px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.home-empty-state .btn-secondary:hover {
+  background: var(--accent-dark);
+}
+
+/* ==========================================================================
+   Pagination — soft pill controls.
+   ========================================================================== */
+
+.home-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 48px 0 80px;
+  font-family: var(--font-body);
+}
+
+.home-pagination-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.1px;
+  border-radius: 9px;
+  padding: 9px 14px;
+  color: var(--text-soft);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.home-pagination-arrow:hover:not(:disabled) {
+  border-color: var(--canvas-line);
+  background: var(--canvas-raised);
+  color: var(--ink);
+}
+
+.home-pagination-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.home-pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px;
+}
+
+.home-pagination-page {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.home-pagination-page:hover {
+  border-color: var(--canvas-line);
+  color: var(--ink);
+}
+
+.home-pagination-page[aria-current='page'] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.home-pagination-ellipsis {
+  width: 20px;
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 12px;
+  user-select: none;
+}
+
+.home-pagination-status {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+  margin: 0 4px;
+}
+
+@media (max-width: 480px) {
+  .home-pagination-pages { display: none; }
+  .home-pagination-status { display: inline-block; }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero::after,
+  .home-eyebrow,
+  .home-title,
+  .home-subtitle,
+  .home-search,
+  .home-hero-card,
+  .home-showcase,
+  .home-showcase-backdrop,
+  .home-showcase-doc,
+  .home-showcase-doc-title,
+  .home-showcase-rail,
+  .home-showcase-checklist li,
+  .home-showcase-checklist li::after,
+  .home-eyebrow-mark,
+  .home-feature .blog-card-title,
+  .home-feature .blog-card-image-link img,
+  .home-index-mark,
+  .home-filters {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .home-showcase-backdrop { opacity: 0.7; }
+  .home-showcase-doc-title { background-size: 100% 2px; }
+  .home-showcase-checklist li::after { opacity: 1; transform: scale(1); }
+  .home-showcase-checklist li { color: var(--ink); }
+
+  .home-hero-decor-icon {
+    animation: none !important;
+    opacity: 0.5;
+    transform: none;
+  }
+
+  .home-showcase {
+    transform: none !important;
+  }
+}

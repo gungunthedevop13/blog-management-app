@@ -1,0 +1,22 @@
+.blog-form-page {
+  padding: 48px 0 80px;
+}
+
+.blog-form-title {
+  font-size: 30px;
+  margin-bottom: 32px;
+}
+
+.blog-form-preview {
+  margin-top: 12px;
+  width: 100%;
+  max-width: 320px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+
+.blog-form-preview img {
+  width: 100%;
+  display: block;
+}
